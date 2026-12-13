@@ -45,7 +45,11 @@ check, not a verdict.</p>
 <p class="mut">Disclosure: 2 of 40 (<code>google/gemma-2-2b</code>, <code>meta-llama/Llama-3.2-1B</code>)
 are gated; their config was not fetchable, so inspection was card-metadata only. V4
 (documentation presence) is a pattern-based screening signal — read a V4 finding as a place to check.
-V1–V3 / V5–V7 are artifact checks (hashes, config, lineage, loadability).</p>
+V1–V3 / V5–V7 are artifact checks (hashes, config, lineage, loadability). On real derivative
+models V3 often comes out undeterminable: see the first real-data measurement in
+<a href="https://github.com/NagaYu/releaseseal#61-v3-on-real-derivative-models--first-measurement-2026-12-13">GitHub README §6.1</a>
+(default table <code>license-terms-v1</code>, 165 releases, single AI labeller; describes that sample
+only, not the Hub as a whole).</p>
 
 <h2>Datasets — Part B-D (36 real datasets, Module D)</h2>
 <p class="mut">Pinned revisions, frozen dataset verifier, metadata + capped sample only.
@@ -69,6 +73,31 @@ falsification. GATE E1 / GATE E2 both PASS on synthetic splits (recall 1.000, cl
 a co-designed synthetic recall is not a real-world recall estimate — Part B-D is the honest
 real-data statement. Full per-dataset results ship with the bench dataset repo.</p>
 
+<h2>License lineage — opt-in <code>lineage-v2</code> profile (2026-12-13)</h2>
+<p>The default profile is unchanged. <code>--profile lineage-v2</code> runs V3 (license lineage)
+against a second license table, <code>license-terms-v2</code> 2.0.0 (42 entries, with the Hub's IDs
+as aliases), so Llama-family and Gemma ancestors are assessed instead of coming out undeterminable.
+It also adds a model-card template check, <code>card-templates-v1</code> 1.0.0, which labels where a
+declaration came from but never changes a severity and never removes a finding. Every
+release–ancestor pair gets exactly one state: <code>consistent</code>, <code>conflict</code>,
+<code>undeterminable</code> or <code>not_checked</code>. <strong>Undeterminable is never reported as
+clean.</strong></p>
+<pre>python3 -m releaseseal snapshot --hf org/model --lineage-detail -o snap.json
+python3 -m releaseseal verify snap.json --profile lineage-v2 --ci -o findings.json                # all checks
+python3 -m releaseseal verify snap.json --profile lineage-v2 --ci --ci-scope v3 -o findings.json  # V3 only</pre>
+<table><thead><tr><th>exit</th><th><code>--ci</code> (scope <code>all</code>, default)</th><th><code>--ci --ci-scope v3</code></th></tr></thead><tbody>
+<tr><td>1</td><td>a declaration conflict or missing propagation, or any other non-heuristic V1–V7 finding</td><td>a V3 <code>license_conflict</code> or <code>propagation_missing</code></td></tr>
+<tr><td>3</td><td>none of those, but at least one ancestor pair is undeterminable or not checked</td><td>the same, counting V3 only</td></tr>
+<tr><td>0</td><td>neither</td><td>neither</td></tr>
+</tbody></table>
+<p class="mut">Under the default scope, other checks' findings (most often V4 documentation gaps) also
+give exit 1, so 3 appears only when they raise nothing. <code>--ci-scope v3</code> changes only the
+exit code, not the findings; decide separately whether your pipeline accepts 3. The default profile
+keeps 0 / 1. <code>snapshot --local</code> does not walk ancestors, so a release that declares a base
+never exits 0 with <code>--ci</code>; use <code>snapshot --hf</code>. Findings are statements about
+declared licenses under a versioned table, not legal conclusions. Usage and limits:
+<a href="https://github.com/NagaYu/releaseseal#31-opt-in-profile-lineage-v2-license-lineage-under-table-v2">GitHub README §3.1</a>.</p>
+
 <h2>Representative evidence pack</h2>
 <p>Select a pack to view its findings and chain tip. Each is hash-chained and re-verifiable offline
 with <code>releaseseal verify-pack</code>.</p>
@@ -83,8 +112,11 @@ with <code>releaseseal verify-pack</code>.</p>
 <table><thead><tr><th>gate</th><th>result</th><th>note</th></tr></thead><tbody>
 <tr><td>GATE 1 (dev synthetic)</td><td><strong>PASS</strong></td></tr>
 <tr><td>GATE 2 (sealed holdout v1/v2/v3)</td><td><strong>FAIL</strong></td><td>always on V4 clean false positives; recall V1–V7 all 1.000 on the final set</td></tr>
+<tr><td>GATE L1 (<code>lineage-v2</code> evaluation)</td><td><strong>INCONCLUSIVE</strong></td><td>scored once; every Part L and synthetic-holdout criterion met its threshold, but the labels come from a single AI rater and <strong>inter-rater agreement was not measured</strong> (the planned human second rating was cancelled), so the No-Go condition on agreement is unmeasured and is not counted as passed</td></tr>
 </tbody></table>
-<p class="mut">Published as-is per a pre-recorded stop rule. Holdout cases are never published.</p>
+<p class="mut">GATE 2 is published as-is per a pre-recorded stop rule. GATE L1:
+<a href="https://github.com/NagaYu/releaseseal#11-changelog">GitHub README §11</a>.
+Holdout cases are never published.</p>
 
 <p class="mut">All Rights Reserved · transfer/license-available · contact:
 <a href="https://nagayu-portfolio.nagayu.workers.dev/en">portfolio</a></p>

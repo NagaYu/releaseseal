@@ -61,7 +61,41 @@ PYTHONPATH=src python3 -m releaseseal bench generate --seed 0 --ext -o out/bench
 `dev` is `seed=0` (`cases_sha256` begins `5267e1a0…`); `dev_ext` is a separate
 seeded stream (`cases_sha256` begins `eb636f26…`). Results: dev per-class recall
 **1.000** (V1–V7), clean FP **0.000**; dev_ext V3 recall **1.000**, lineage-walk
-accuracy **1.000**.
+accuracy **1.000**. These are synthetic results. For V3 on real Hub derivative models
+(default table `license-terms-v1`, 165 releases at pinned revisions, single AI
+labeller; the figures describe that sample only, not the Hub as a whole) see
+[GitHub README §6.1](https://github.com/NagaYu/releaseseal#61-v3-on-real-derivative-models--first-measurement-2026-12-13).
+
+### Opt-in `lineage-v2` profile (2026-12-13)
+
+**The bench files in this repository are unchanged by this update**: the three
+manifests re-generate byte-identically with the current code (same `cases_sha256`),
+and the dev results above are unchanged. What changed is the verifier:
+
+- The default profile is unchanged. `--profile lineage-v2` runs V3 against a second
+  license table, `license-terms-v2` 2.0.0 (42 entries, Hub IDs as aliases), so
+  Llama-family and Gemma ancestors are assessed instead of coming out
+  undeterminable, and adds a model-card template check (`card-templates-v1` 1.0.0)
+  that labels a declaration's origin but never changes a severity or removes a
+  finding. Each release–ancestor pair gets exactly one state (`consistent`,
+  `conflict`, `undeterminable`, `not_checked`); **undeterminable is never reported
+  as clean.**
+- With `--ci`, exit **1** = a finding (a declaration conflict, a missing
+  propagation, or any other non-heuristic V1–V7 finding), exit **3** = no such
+  finding but at least one ancestor pair undeterminable or not checked, exit **0** =
+  neither. `--ci-scope v3` decides the exit code from the lineage check alone
+  (other findings still appear in the output). The default profile keeps 0 / 1.
+- Usage and limits:
+  [GitHub README §3.1](https://github.com/NagaYu/releaseseal#31-opt-in-profile-lineage-v2-license-lineage-under-table-v2).
+  Findings are statements about declared licenses under a versioned table, not
+  legal conclusions.
+
+**GATE L1 (the lineage-v2 evaluation) is INCONCLUSIVE.** It was scored once: every
+Part L and synthetic-holdout criterion met its threshold, but the labels come from a
+single AI rater and **inter-rater agreement was not measured** (the planned human
+second rating was cancelled), so the No-Go condition on agreement is unmeasured and
+is not counted as passed. See
+[GitHub README §11](https://github.com/NagaYu/releaseseal#11-changelog).
 
 ## Dataset bench (W1–W8, Module D)
 
@@ -120,8 +154,10 @@ Sealed, independently-authored holdout sets are used for gate scoring and are
 **never** published — only aggregate scores appear in the reports. On the model
 side, three sealed sets were scored (GATE 2 FAIL ×3, on V4 clean false positives —
 disclosed, not hidden; recall V1–V7 1.000 on the final set). On the dataset side, a
-sealed holdout exists and is never published (GATE E2 = PASS). No holdout hashes or
-case composition are published here.
+sealed holdout exists and is never published (GATE E2 = PASS). For the lineage-v2
+evaluation (GATE L1, INCONCLUSIVE — see above), a sealed synthetic holdout was scored
+once and is not published either. No holdout hashes or case composition are
+published here.
 
 ## License / contact
 
