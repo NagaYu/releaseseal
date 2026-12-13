@@ -47,17 +47,24 @@ def _load_json(path: str):
         raise CliError(f"{path}: cannot read file ({exc.strerror or exc})") from exc
 
 
+def _profile(args):
+    """None for the default profile (byte-identical default path)."""
+    prof = getattr(args, "profile", None)
+    return None if prof in (None, "default") else prof
+
+
 def cmd_snapshot(args) -> int:
     from .snapshot.local_adapter import snapshot_from_dir
     if args.local:
         snap = snapshot_from_dir(args.local)
     elif args.hf_fixture:
         from .snapshot.hf_adapter import snapshot_from_fixture
-        snap = snapshot_from_fixture(args.hf_fixture, args.hf or "unknown/repo", args.revision)
+        snap = snapshot_from_fixture(args.hf_fixture, args.hf or "unknown/repo", args.revision,
+                                     lineage_detail=args.lineage_detail)
     elif args.hf:
         from .snapshot.hf_live import HttpFetcher
         from .snapshot.hf_adapter import build_snapshot
-        snap = build_snapshot(args.hf, args.revision, HttpFetcher())
+        snap = build_snapshot(args.hf, args.revision, HttpFetcher(), lineage_detail=args.lineage_detail)
     else:
         print("error: one of --local / --hf / --hf-fixture is required", file=sys.stderr)
         return 2
@@ -88,12 +95,53 @@ def cmd_dsnapshot(args) -> int:
 
 def cmd_verify(args) -> int:
     from .verify import verify
+    scope = getattr(args, "ci_scope", None)
+    if scope is not None:
+        if not args.ci:
+            raise CliError("--ci-scope requires --ci")
+        if scope == "v3" and _profile(args) != "lineage-v2":
+            raise CliError("--ci-scope v3 requires --profile lineage-v2")
     snap = _load_json(args.snapshot)
-    doc = verify(snap, as_of_now=args.as_of)
+    doc = verify(snap, as_of_now=args.as_of, profile=_profile(args))
+    if scope == "v3" and "v3_status" not in doc:
+        # A dataset snapshot has no V3: a 0 here would read as "no conflict".
+        raise CliError("--ci-scope v3 applies to model snapshots only (no V3 status)")
     _write_json(doc, args.output)
+    if not args.ci:
+        return 0
+    return ci_exit_code(doc, _profile(args), scope or "all")
+
+
+def ci_exit_code(doc: dict, profile, scope: str = "all") -> int:
+    """``verify --ci`` exit code.
+
+    Default profile (unchanged): 1 if any non-heuristic V1-V7 finding, else 0.
+
+    ``lineage-v2`` only (L1-PREREG §7, owner decision 2026-12-13):
+      * 1 -- a non-heuristic V1-V7 finding other than V3 ``license_undeterminable``
+        (e.g. ``license_conflict`` / ``propagation_missing``), as before;
+      * 3 -- none of those, but a V3 pair is undeterminable or not checked;
+      * 0 -- neither (no conflict within the checked scope, nothing left open).
+    Undeterminable is never reported as clean (design P2); CI may choose to allow 3.
+
+    ``scope="v3"`` (``--ci-scope v3``, ``lineage-v2`` only, D-51): the same rule
+    over V3 alone -- findings of other checks are not counted (they remain in
+    the findings document), so 1 = a V3 conflict finding.
+    """
     counted = [f for f in doc["findings"] if not f.get("heuristic") and f["check"] != "V8"]
-    if args.ci and counted:
+    if scope == "v3":
+        if profile != "lineage-v2":
+            raise ValueError("ci scope 'v3' requires the lineage-v2 profile")
+        counted = [f for f in counted if f["check"] == "V3"]
+    elif scope != "all":
+        raise ValueError(f"unknown ci scope {scope!r}")
+    if profile != "lineage-v2":
+        return 1 if counted else 0
+    if any(not (f["check"] == "V3" and f["code"] == "license_undeterminable") for f in counted):
         return 1
+    counts = (doc.get("v3_status") or {}).get("counts") or {}
+    if counted or counts.get("undeterminable", 0) or counts.get("not_checked", 0):
+        return 3
     return 0
 
 
@@ -101,7 +149,7 @@ def cmd_pack(args) -> int:
     from .verify import verify
     from .evidence import build_pack, render_report
     snap = _load_json(args.snapshot)
-    doc = verify(snap, as_of_now=args.as_of)
+    doc = verify(snap, as_of_now=args.as_of, profile=_profile(args))
     pack = build_pack(snap, doc)
     _write_json(pack, args.output)
     if args.report:
@@ -229,6 +277,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--hf", help="HF repo id (repo for --hf-fixture, or live fetch)")
     s.add_argument("--hf-fixture", dest="hf_fixture", help="recorded HF API bundle JSON (no network)")
     s.add_argument("--revision", default=None)
+    s.add_argument("--lineage-detail", dest="lineage_detail", action="store_true",
+                   help="record raw ancestor license declarations (for --profile lineage-v2)")
     s.add_argument("-o", "--output")
     s.set_defaults(func=cmd_snapshot)
 
@@ -247,7 +297,15 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("snapshot")
     v.add_argument("-o", "--output")
     v.add_argument("--as-of", dest="as_of", default=None)
-    v.add_argument("--ci", action="store_true", help="exit 1 if any V1-V7 finding")
+    v.add_argument("--ci", action="store_true",
+                   help="exit 1 if any V1-V7 finding (lineage-v2: 1 = conflict or other finding, "
+                        "3 = only undeterminable / not-checked V3 pairs, 0 = neither)")
+    v.add_argument("--ci-scope", dest="ci_scope", choices=("all", "v3"), default=None,
+                   help="with --ci: 'all' (default) counts V1-V7; 'v3' (lineage-v2 only) decides "
+                        "the exit code from V3 alone: 1 = V3 conflict, 3 = undeterminable / "
+                        "not-checked pairs only, 0 = neither")
+    v.add_argument("--profile", choices=("default", "lineage-v2"), default="default",
+                   help="rule profile (lineage-v2: opt-in license-terms-v2 + card-templates-v1)")
     v.set_defaults(func=cmd_verify)
 
     k = sub.add_parser("pack", help="build an evidence pack (+ optional report)")
@@ -255,6 +313,8 @@ def build_parser() -> argparse.ArgumentParser:
     k.add_argument("-o", "--output")
     k.add_argument("--as-of", dest="as_of", default=None)
     k.add_argument("--report", help="also write a Markdown report")
+    k.add_argument("--profile", choices=("default", "lineage-v2"), default="default",
+                   help="rule profile (lineage-v2: opt-in license-terms-v2 + card-templates-v1)")
     k.set_defaults(func=cmd_pack)
 
     vp = sub.add_parser("verify-pack", help="recheck an evidence pack offline")

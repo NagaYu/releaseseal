@@ -112,7 +112,8 @@ def _read_json_text(text: Optional[str]) -> Optional[dict]:
 
 
 def build_snapshot(repo: str, revision: Optional[str], fetcher: HFFetcher,
-                   *, captured_at: Optional[str] = None, lineage_depth: int = DEPTH_CAP) -> dict:
+                   *, captured_at: Optional[str] = None, lineage_depth: int = DEPTH_CAP,
+                   lineage_detail: bool = False) -> dict:
     captured_at = captured_at or _dt.date.today().isoformat()
     info = fetcher.model_info(repo, revision) or {}
     tree = fetcher.tree(repo, revision) or []
@@ -177,7 +178,8 @@ def build_snapshot(repo: str, revision: Optional[str], fetcher: HFFetcher,
     if isinstance(info.get("lineage"), dict) and info["lineage"]:
         lineage = info["lineage"]  # pre-flattened override (e.g. curated fixture)
     else:
-        lineage = resolve_lineage(fetcher, claims.get("base_model") or [], depth=lineage_depth)
+        lineage = resolve_lineage(fetcher, claims.get("base_model") or [], depth=lineage_depth,
+                                  detail=lineage_detail)
 
     snap = make_snapshot(
         captured_at=captured_at,
@@ -197,5 +199,6 @@ def build_snapshot(repo: str, revision: Optional[str], fetcher: HFFetcher,
 
 
 def snapshot_from_fixture(path: str, repo: str, revision: Optional[str] = None,
-                          *, captured_at: Optional[str] = None) -> dict:
-    return build_snapshot(repo, revision, FixtureFetcher.from_file(path), captured_at=captured_at)
+                          *, captured_at: Optional[str] = None, lineage_detail: bool = False) -> dict:
+    return build_snapshot(repo, revision, FixtureFetcher.from_file(path), captured_at=captured_at,
+                          lineage_detail=lineage_detail)

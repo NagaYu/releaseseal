@@ -1,0 +1,61 @@
+{
+  "as_of": "2026-12-13",
+  "origins": {
+    "explicit": "No template detected.",
+    "template_default": "Strong template match AND the declared license equals the template default (and the template's License line, if present, still shows the default).",
+    "template_edited": "Template detected but not template_default (body edited, or license changed from the default).",
+    "unknown": "Card body empty or unavailable."
+  },
+  "pack_id": "card-templates-v1",
+  "source": "Model-card template fingerprints for separating 'template default left in place' from explicit declarations (design E3). Classification only: it never changes a finding's severity and never suppresses a finding.",
+  "templates": [
+    {
+      "defaults": {
+        "license": "apache-2.0"
+      },
+      "fingerprint": {
+        "anchors": [
+          {
+            "id": "A1",
+            "pattern": "^\\s*#+\\s*uploaded\\s+(?:finetuned\\s+)?model\\b"
+          },
+          {
+            "id": "A2",
+            "pattern": "\\*\\*developed by:?\\*\\*"
+          },
+          {
+            "id": "A3",
+            "pattern": "\\*\\*license:?\\*\\*"
+          },
+          {
+            "id": "A4",
+            "pattern": "\\*\\*finetuned from model\\s*:?\\*\\*"
+          },
+          {
+            "id": "A5",
+            "pattern": "trained 2x faster with \\[unsloth\\]"
+          },
+          {
+            "id": "A6",
+            "pattern": "unsloth(?:%20|\\s)made(?:%20|\\s)with(?:%20|\\s)love\\.png"
+          }
+        ],
+        "license_line_pattern": "\\*\\*license:?\\*\\*\\s*:?\\s*([^\\s<|]+)"
+      },
+      "source": {
+        "commit_sha": null,
+        "file": "model card template written on save/push to the Hub",
+        "repo": "unslothai/unsloth",
+        "status": "unpinned: anchors written from the known template text without retrieving the tool source (offline build).",
+        "tool_version_range": null
+      },
+      "template_id": "unsloth-model-card",
+      "tool": "unsloth"
+    }
+  ],
+  "thresholds": {
+    "detected_min_anchors": 3,
+    "template_default_min_anchors": 5
+  },
+  "version": "1.0.0"
+}

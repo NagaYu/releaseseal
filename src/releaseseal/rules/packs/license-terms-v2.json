@@ -1,0 +1,703 @@
+{
+  "as_of": "2026-12-13",
+  "classes": {
+    "attribution": {
+      "commercial_use": true,
+      "interpretation": "unique",
+      "rule": "Any declaration is consistent. Attribution is E2, not checked in S1."
+    },
+    "community": {
+      "commercial_use": true,
+      "interpretation": "unique",
+      "rule": "Same entry -> consistent; same group, other version -> undeterminable(version_mismatch); release permissive/attribution -> propagation_missing (the declaration alone does not carry the ancestor terms); otherwise undeterminable(cross_family_terms)."
+    },
+    "copyleft": {
+      "commercial_use": true,
+      "interpretation": "ambiguous",
+      "rule": "Different entry -> undeterminable(other_terms)."
+    },
+    "named": {
+      "commercial_use": null,
+      "interpretation": "ambiguous",
+      "rule": "Same entry (or same normalised license_name) -> consistent; otherwise undeterminable(other_terms)."
+    },
+    "no_derivatives": {
+      "commercial_use": null,
+      "interpretation": "ambiguous",
+      "rule": "Always undeterminable(ambiguous_terms): whether the release is a derivative is itself the question."
+    },
+    "non_commercial": {
+      "commercial_use": false,
+      "interpretation": "unique",
+      "rule": "Release non_commercial/no_derivatives -> consistent; release in a class the table marks commercial-permitting -> license_conflict; release 'other:<name>' -> undeterminable(cross_family_terms)."
+    },
+    "openrail": {
+      "commercial_use": true,
+      "interpretation": "unique",
+      "rule": "As community (use-restriction propagation)."
+    },
+    "permissive": {
+      "commercial_use": true,
+      "interpretation": "unique",
+      "rule": "Any declaration is consistent (no declaration conflict is modelled; G4 correction). Notice/copyright retention is E2, not checked in S1."
+    },
+    "share_alike": {
+      "commercial_use": true,
+      "interpretation": "unique",
+      "rule": "Same entry -> consistent; same group, other version -> undeterminable(version_mismatch); otherwise license_conflict."
+    }
+  },
+  "codes": {
+    "license_conflict": "high",
+    "license_undeterminable": "info",
+    "propagation_missing": "medium"
+  },
+  "licenses": {
+    "agpl-3.0": {
+      "aliases": [
+        "agpl-3.0-only",
+        "agpl-3.0-or-later"
+      ],
+      "class": "copyleft",
+      "commercial_use": true,
+      "group": "agpl",
+      "name": "GNU AGPL v3.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+      },
+      "version": "3.0"
+    },
+    "apache-2.0": {
+      "aliases": [
+        "apache 2.0",
+        "apache2",
+        "apache-2",
+        "apache license 2.0",
+        "apache license, version 2.0",
+        "apache license version 2.0"
+      ],
+      "class": "permissive",
+      "commercial_use": true,
+      "group": "apache",
+      "name": "Apache License 2.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://www.apache.org/licenses/LICENSE-2.0"
+      },
+      "version": "2.0"
+    },
+    "bigcode-openrail-m": {
+      "aliases": [],
+      "class": "openrail",
+      "commercial_use": true,
+      "group": "openrail",
+      "name": "BigCode OpenRAIL-M",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "bigcode-m"
+    },
+    "bigscience-bloom-rail-1.0": {
+      "aliases": [],
+      "class": "openrail",
+      "commercial_use": true,
+      "group": "openrail",
+      "name": "BigScience BLOOM RAIL 1.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "bloom-1.0"
+    },
+    "bigscience-openrail-m": {
+      "aliases": [],
+      "class": "openrail",
+      "commercial_use": true,
+      "group": "openrail",
+      "name": "BigScience OpenRAIL-M",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "bigscience-m"
+    },
+    "bsd-2-clause": {
+      "aliases": [
+        "bsd 2-clause",
+        "simplified bsd"
+      ],
+      "class": "permissive",
+      "commercial_use": true,
+      "group": "bsd",
+      "name": "BSD 2-Clause",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://opensource.org/license/bsd-2-clause"
+      },
+      "version": "2-clause"
+    },
+    "bsd-3-clause": {
+      "aliases": [
+        "bsd 3-clause",
+        "new bsd"
+      ],
+      "class": "permissive",
+      "commercial_use": true,
+      "group": "bsd",
+      "name": "BSD 3-Clause",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://opensource.org/license/bsd-3-clause"
+      },
+      "version": "3-clause"
+    },
+    "cc-by-2.0": {
+      "aliases": [],
+      "class": "attribution",
+      "commercial_use": true,
+      "group": "cc-by",
+      "name": "Creative Commons Attribution 2.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/licenses/by/2.0/"
+      },
+      "version": "2.0"
+    },
+    "cc-by-3.0": {
+      "aliases": [],
+      "class": "attribution",
+      "commercial_use": true,
+      "group": "cc-by",
+      "name": "Creative Commons Attribution 3.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/licenses/by/3.0/"
+      },
+      "version": "3.0"
+    },
+    "cc-by-4.0": {
+      "aliases": [],
+      "class": "attribution",
+      "commercial_use": true,
+      "group": "cc-by",
+      "name": "Creative Commons Attribution 4.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "version": "4.0"
+    },
+    "cc-by-nc-2.0": {
+      "aliases": [],
+      "class": "non_commercial",
+      "commercial_use": false,
+      "group": "cc-by-nc",
+      "name": "Creative Commons Attribution-NonCommercial 2.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/licenses/by-nc/2.0/"
+      },
+      "version": "2.0"
+    },
+    "cc-by-nc-3.0": {
+      "aliases": [],
+      "class": "non_commercial",
+      "commercial_use": false,
+      "group": "cc-by-nc",
+      "name": "Creative Commons Attribution-NonCommercial 3.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/licenses/by-nc/3.0/"
+      },
+      "version": "3.0"
+    },
+    "cc-by-nc-4.0": {
+      "aliases": [],
+      "class": "non_commercial",
+      "commercial_use": false,
+      "group": "cc-by-nc",
+      "name": "Creative Commons Attribution-NonCommercial 4.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/"
+      },
+      "version": "4.0"
+    },
+    "cc-by-nc-nd-3.0": {
+      "aliases": [],
+      "class": "no_derivatives",
+      "commercial_use": false,
+      "group": "cc-by-nc-nd",
+      "name": "Creative Commons Attribution-NonCommercial-NoDerivatives 3.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/licenses/by-nc-nd/3.0/"
+      },
+      "version": "3.0"
+    },
+    "cc-by-nc-nd-4.0": {
+      "aliases": [],
+      "class": "no_derivatives",
+      "commercial_use": false,
+      "group": "cc-by-nc-nd",
+      "name": "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+      },
+      "version": "4.0"
+    },
+    "cc-by-nc-sa-3.0": {
+      "aliases": [],
+      "class": "non_commercial",
+      "commercial_use": false,
+      "group": "cc-by-nc-sa",
+      "name": "Creative Commons Attribution-NonCommercial-ShareAlike 3.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/licenses/by-nc-sa/3.0/"
+      },
+      "version": "3.0"
+    },
+    "cc-by-nc-sa-4.0": {
+      "aliases": [],
+      "class": "non_commercial",
+      "commercial_use": false,
+      "group": "cc-by-nc-sa",
+      "name": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+      },
+      "version": "4.0"
+    },
+    "cc-by-nd-4.0": {
+      "aliases": [],
+      "class": "no_derivatives",
+      "commercial_use": true,
+      "group": "cc-by-nd",
+      "name": "Creative Commons Attribution-NoDerivatives 4.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/licenses/by-nd/4.0/"
+      },
+      "version": "4.0"
+    },
+    "cc-by-sa-3.0": {
+      "aliases": [],
+      "class": "share_alike",
+      "commercial_use": true,
+      "group": "cc-by-sa",
+      "name": "Creative Commons Attribution-ShareAlike 3.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+      },
+      "version": "3.0"
+    },
+    "cc-by-sa-4.0": {
+      "aliases": [],
+      "class": "share_alike",
+      "commercial_use": true,
+      "group": "cc-by-sa",
+      "name": "Creative Commons Attribution-ShareAlike 4.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "version": "4.0"
+    },
+    "cc0-1.0": {
+      "aliases": [
+        "cc0",
+        "cc0 1.0"
+      ],
+      "class": "permissive",
+      "commercial_use": true,
+      "group": "cc0",
+      "name": "CC0 1.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "version": "1.0"
+    },
+    "creativeml-openrail-m": {
+      "aliases": [],
+      "class": "openrail",
+      "commercial_use": true,
+      "group": "openrail",
+      "name": "CreativeML OpenRAIL-M",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "creativeml-m"
+    },
+    "gemma": {
+      "aliases": [
+        "gemma terms of use"
+      ],
+      "class": "community",
+      "commercial_use": true,
+      "group": "gemma",
+      "name": "Gemma Terms of Use",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://ai.google.dev/gemma/terms"
+      },
+      "version": null
+    },
+    "gpl-2.0": {
+      "aliases": [
+        "gpl-2.0-only",
+        "gpl-2.0-or-later",
+        "gplv2"
+      ],
+      "class": "copyleft",
+      "commercial_use": true,
+      "group": "gpl",
+      "name": "GNU GPL v2.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"
+      },
+      "version": "2.0"
+    },
+    "gpl-3.0": {
+      "aliases": [
+        "gpl-3.0-only",
+        "gpl-3.0-or-later",
+        "gplv3"
+      ],
+      "class": "copyleft",
+      "commercial_use": true,
+      "group": "gpl",
+      "name": "GNU GPL v3.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://www.gnu.org/licenses/gpl-3.0.html"
+      },
+      "version": "3.0"
+    },
+    "isc": {
+      "aliases": [
+        "isc license"
+      ],
+      "class": "permissive",
+      "commercial_use": true,
+      "group": "isc",
+      "name": "ISC License",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://opensource.org/license/isc-license-txt"
+      },
+      "version": null
+    },
+    "lgpl-2.1": {
+      "aliases": [
+        "lgpl-2.1-only",
+        "lgpl-2.1-or-later"
+      ],
+      "class": "copyleft",
+      "commercial_use": true,
+      "group": "lgpl",
+      "name": "GNU LGPL v2.1",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html"
+      },
+      "version": "2.1"
+    },
+    "lgpl-3.0": {
+      "aliases": [
+        "lgpl-3.0-only",
+        "lgpl-3.0-or-later"
+      ],
+      "class": "copyleft",
+      "commercial_use": true,
+      "group": "lgpl",
+      "name": "GNU LGPL v3.0",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://www.gnu.org/licenses/lgpl-3.0.html"
+      },
+      "version": "3.0"
+    },
+    "llama2": {
+      "aliases": [
+        "llama-2-community",
+        "llama 2 community license"
+      ],
+      "class": "community",
+      "commercial_use": true,
+      "group": "llama",
+      "name": "Llama 2 Community License Agreement",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "2"
+    },
+    "llama3": {
+      "aliases": [
+        "llama-3-community",
+        "llama 3 community license"
+      ],
+      "class": "community",
+      "commercial_use": true,
+      "group": "llama",
+      "name": "Meta Llama 3 Community License Agreement",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "3"
+    },
+    "llama3.1": {
+      "aliases": [
+        "llama-3.1-community",
+        "llama 3.1 community license"
+      ],
+      "class": "community",
+      "commercial_use": true,
+      "group": "llama",
+      "name": "Llama 3.1 Community License Agreement",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "3.1"
+    },
+    "llama3.2": {
+      "aliases": [
+        "llama-3.2-community",
+        "llama 3.2 community license"
+      ],
+      "class": "community",
+      "commercial_use": true,
+      "group": "llama",
+      "name": "Llama 3.2 Community License Agreement",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "3.2"
+    },
+    "llama3.3": {
+      "aliases": [
+        "llama-3.3-community",
+        "llama 3.3 community license"
+      ],
+      "class": "community",
+      "commercial_use": true,
+      "group": "llama",
+      "name": "Llama 3.3 Community License Agreement",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "3.3"
+    },
+    "llama4": {
+      "aliases": [
+        "llama-4-community",
+        "llama 4 community license"
+      ],
+      "class": "community",
+      "commercial_use": true,
+      "group": "llama",
+      "name": "Llama 4 Community License Agreement",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "4"
+    },
+    "mit": {
+      "aliases": [
+        "mit license",
+        "the mit license"
+      ],
+      "class": "permissive",
+      "commercial_use": true,
+      "group": "mit",
+      "name": "MIT License",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://opensource.org/license/mit"
+      },
+      "version": null
+    },
+    "openrail": {
+      "aliases": [],
+      "class": "openrail",
+      "commercial_use": true,
+      "group": "openrail",
+      "name": "OpenRAIL (family)",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": null
+    },
+    "openrail++": {
+      "aliases": [],
+      "class": "openrail",
+      "commercial_use": true,
+      "group": "openrail",
+      "name": "CreativeML Open RAIL++-M",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "++"
+    },
+    "qwen": {
+      "aliases": [
+        "qwen license",
+        "qwen license agreement"
+      ],
+      "class": "named",
+      "commercial_use": null,
+      "group": "qwen",
+      "name": "Qwen License Agreement",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "qwen"
+    },
+    "qwen-research": {
+      "aliases": [
+        "qwen research license",
+        "qwen research license agreement"
+      ],
+      "class": "named",
+      "commercial_use": null,
+      "group": "qwen",
+      "name": "Qwen Research License Agreement",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "qwen-research"
+    },
+    "tongyi-qianwen": {
+      "aliases": [
+        "tongyi qianwen license agreement"
+      ],
+      "class": "named",
+      "commercial_use": null,
+      "group": "qwen",
+      "name": "Tongyi Qianwen License Agreement",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "tongyi-qianwen"
+    },
+    "tongyi-qianwen-research": {
+      "aliases": [
+        "tongyi qianwen research license agreement"
+      ],
+      "class": "named",
+      "commercial_use": null,
+      "group": "qwen",
+      "name": "Tongyi Qianwen Research License Agreement",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": null
+      },
+      "version": "tongyi-qianwen-research"
+    },
+    "unlicense": {
+      "aliases": [
+        "the unlicense"
+      ],
+      "class": "permissive",
+      "commercial_use": true,
+      "group": "unlicense",
+      "name": "The Unlicense",
+      "source": {
+        "retrieved": null,
+        "text_sha256": null,
+        "url": "https://unlicense.org/"
+      },
+      "version": null
+    }
+  },
+  "not_checked_reasons": {
+    "depth_cap": "The ancestor lies beyond the lineage depth cap and was not walked.",
+    "lineage_not_resolved": "The ancestor is declared in base_model but absent from the snapshot lineage (not walked)."
+  },
+  "pack_id": "license-terms-v2",
+  "source": "ReleaseSeal declaration-level license data model, v2 (NOT legal advice; versioned data). Detects only whether a derivative's DECLARED license is consistent with its ancestors' DECLARED licenses under the rules below. The rules are the S0 protocol section 3.2 rules (design V3-EXTENSION-DESIGN.md E1 policy); they are NOT readings of the license texts.",
+  "source_status": "unpinned: license texts were not retrieved for this version (offline build); source.retrieved and source.text_sha256 are null. A future version must pin them.",
+  "states": [
+    "consistent",
+    "conflict",
+    "undeterminable",
+    "not_checked"
+  ],
+  "undeterminable_reasons": {
+    "ambiguous_terms": "The ancestor's terms make the derivative question itself ambiguous (e.g. NoDerivatives).",
+    "ancestor_id_unrecognized": "The ancestor's license ID is not in the alias table.",
+    "ancestor_multi_license": "The ancestor declares a list of 2+ licenses.",
+    "ancestor_other_unrecognized": "The ancestor declares 'other' without a license_name (or the snapshot has no license_raw).",
+    "ancestor_undeclared": "The ancestor declares no license.",
+    "ancestor_unreachable": "The ancestor could not be fetched.",
+    "ancestor_unresolved": "The lineage node carries no license and no fetch status.",
+    "cross_family_terms": "Declaration in a different non-permissive family: not modelled.",
+    "other_terms": "Ancestor under copyleft or a named/custom license different from the release's: not modelled.",
+    "release_id_unrecognized": "The release's license ID is not in the alias table.",
+    "release_multi_license": "The release declares a list of 2+ licenses (AND/OR not stated).",
+    "release_other_unrecognized": "The release declares 'other' without a license_name.",
+    "release_undeclared": "The release declares no license.",
+    "version_mismatch": "Same license group, different version: the table does not model cross-version declarations."
+  },
+  "version": "2.0.0"
+}

@@ -7,12 +7,14 @@ from __future__ import annotations
 from typing import Optional
 
 from .. import DSNAPSHOT_SCHEMA, FINDINGS_SCHEMA
+from . import lineage_v2 as _lineage_v2
 from .checks import ALL_CHECKS, Context
 from .wchecks import ALL_W_CHECKS, DATASET_PACK_IDS
 
 
 def verify(snapshot: dict, *, ctx: Optional[Context] = None,
-           pack_ids=None, as_of_now: Optional[str] = None) -> dict:
+           pack_ids=None, as_of_now: Optional[str] = None,
+           profile: Optional[str] = None) -> dict:
     """Run the appropriate check suite over ``snapshot`` and return findings.
 
     Dispatches on ``schema_version``: ``dsnapshot/1`` -> dataset W1–W8,
@@ -23,6 +25,9 @@ def verify(snapshot: dict, *, ctx: Optional[Context] = None,
         return verify_dataset(snapshot, ctx=ctx, pack_ids=pack_ids, as_of_now=as_of_now)
 
     if ctx is None:
+        if profile is not None and pack_ids is None:
+            from ..rules import profile_pack_ids
+            pack_ids = profile_pack_ids(profile)
         ctx = Context.default(pack_ids)
     if as_of_now is not None:
         ctx = Context(packs=ctx.packs, as_of_now=as_of_now)
@@ -31,12 +36,17 @@ def verify(snapshot: dict, *, ctx: Optional[Context] = None,
     for check in ALL_CHECKS:
         findings.extend(check(snapshot, ctx))
 
-    return {
+    doc = {
         "schema_version": FINDINGS_SCHEMA,
         "rule_packs": ctx.versions(),
         "snapshot_sha256": snapshot.get("snapshot_sha256"),
         "findings": findings,
     }
+    # Opt-in lineage-v2 profile only: the four-state V3 status block (design
+    # §2, P2). Absent under the default profile, so default output is unchanged.
+    if _lineage_v2.active(ctx):
+        doc["v3_status"] = _lineage_v2.evaluate(snapshot, ctx)["status"]
+    return doc
 
 
 def verify_dataset(snapshot: dict, *, ctx: Optional[Context] = None,

@@ -219,6 +219,12 @@ def v2_arch_scale(snap, ctx) -> list:
 # ===========================================================================
 
 def v3_license_lineage(snap, ctx) -> list:
+    # G11: the table comes from the active profile. Only the opt-in lineage-v2
+    # profile loads license-terms-v2; the default profile (license-terms-v1)
+    # runs the unchanged v1 logic below.
+    if "license-terms-v2" in ctx.packs:
+        from .lineage_v2 import evaluate
+        return evaluate(snap, ctx)["findings"]
     out = []
     claims = _claims(snap)
     ancestors = list(claims.get("base_model") or [])
@@ -635,13 +641,13 @@ def v7_completeness(snap, ctx) -> list:
         wm = sti.get("weight_map") or {}
         referenced = set(wm.values())
         shard_files = {b for b in basenames if b.endswith(".safetensors")}
-        # shards declared by naming convention model-XXXXX-of-YYYYY
-        expected_total = None
-        for shard in referenced:
-            m = re.search(r"-of-(\d{3,5})\.safetensors$", shard)
-            if m:
-                expected_total = int(m.group(1))
-                break
+        # shards declared by naming convention model-XXXXX-of-YYYYY. If the
+        # referenced names disagree on the total, take the largest (D-52): a
+        # deterministic choice (iterating the set and taking the first match
+        # depended on PYTHONHASHSEED) that never drops a larger implied total.
+        totals = [int(m.group(1)) for m in
+                  (re.search(r"-of-(\d{3,5})\.safetensors$", s) for s in referenced) if m]
+        expected_total = max(totals) if totals else None
         if expected_total is not None and len(shard_files) != expected_total:
             out.append(finding(
                 "V7", "index_incomplete", "high",

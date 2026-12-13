@@ -4,7 +4,8 @@ Design is stdlib-only (no PyYAML). The ``hf`` adapter does not use the YAML
 parser (HF API returns ``cardData`` already parsed); only the ``local`` adapter
 and tests parse README front-matter, whose format we control. The subset
 supported: ``key: value`` scalars, nested maps by indentation, block lists
-(``- item``), inline flow lists ``[a, b]`` and maps ``{k: v}`` — including flow
+(``- item``) both indented under their key and indentless (``key:\n- item``,
+the form the Hub / PyYAML emit), inline flow lists ``[a, b]`` and maps ``{k: v}`` — including flow
 lists *of* maps ``[{k: v}, ...]`` parsed recursively (D-45, F-3); YAML anchors,
 aliases and merge keys (``&a``/``*a``/``<<``, D-45, F-4); inline ``#`` comments
 and double-quoted escapes / single-quoted ``''`` (D-45, F-5). Per the never-silent
@@ -222,6 +223,12 @@ class _YamlParser:
                 # nested block (map or list) or empty
                 if i + 1 < len(lines) and _indent(lines[i + 1]) > ind:
                     val, i = self.block(lines, i + 1, _indent(lines[i + 1]))
+                elif (i + 1 < len(lines) and _indent(lines[i + 1]) == ind
+                      and lines[i + 1].strip().startswith("- ")):
+                    # Indentless block sequence as a map value (``key:\n- x``),
+                    # the form the Hub / PyYAML emit. The list ends at the next
+                    # line of this indent that is not a ``- `` item.
+                    val, i = self.list(lines, i + 1, ind)
                 else:
                     val = None
                     i += 1

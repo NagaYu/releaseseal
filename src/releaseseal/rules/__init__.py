@@ -16,6 +16,21 @@ _PACKS_DIR = os.path.join(os.path.dirname(__file__), "packs")
 # reproducibility of the Part B v1/v2 runs.
 DEFAULT_PACK_IDS = ("hub-metadata-v1", "gpai-eu-v3", "license-terms-v1", "fingerprints-v1")
 
+# Opt-in verify profiles (V3 extension S1, design P3). "default" is exactly
+# DEFAULT_PACK_IDS; "lineage-v2" swaps license-terms-v1 for license-terms-v2
+# and adds card-templates-v1. license-terms-v1 itself is never modified.
+PROFILES = {
+    "default": DEFAULT_PACK_IDS,
+    "lineage-v2": ("hub-metadata-v1", "gpai-eu-v3", "license-terms-v2",
+                   "card-templates-v1", "fingerprints-v1"),
+}
+
+
+def profile_pack_ids(profile: str) -> tuple:
+    if profile not in PROFILES:
+        raise ValueError(f"unknown profile {profile!r} (known: {sorted(PROFILES)})")
+    return PROFILES[profile]
+
 
 def pack_path(pack_id: str) -> str:
     return os.path.join(_PACKS_DIR, f"{pack_id}.json")

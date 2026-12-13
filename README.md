@@ -311,3 +311,29 @@ python3 -m releaseseal bom export pack.json --snapshot snap.json -o mlbom.json
 
 Full test suite (model + dataset + BOM): **183 passed**, offline. See
 `reports/phase-e2-bom.md`.
+
+## 11. Changelog
+
+**Fixes and CI behaviour (2026-12-13)**
+
+- **`local` adapter: Hub-style lists in card front matter.** The built-in YAML subset now reads a list written
+  without extra indentation under its key (`base_model:\n- org/Base`), the form the Hugging Face Hub writes.
+  Before this fix such a list was read as empty and every key after it was dropped, so `snapshot --local` on a
+  card copied from the Hub could lose its `license` and `base_model` declarations. On the cards captured for our
+  real-data samples, the five declaration fields now match the Hub API's parsed `cardData` on every card. The `hf`
+  adapter was never affected (it uses the API's parsed metadata), and no published gate result was computed
+  through this parser, so no published number changes. If you built snapshots with `--local`, rebuild them.
+- **`verify --ci` under `--profile lineage-v2`: exit code 3.** Exit 1 still means a finding (a declaration
+  conflict, a missing propagation, or any other non-heuristic V1–V7 finding). The new exit 3 means there is no
+  such finding, but at least one ancestor pair could not be determined or was not checked; it is never reported
+  as clean. Exit 0 means neither. The default profile is unchanged (0 / 1).
+- **`--ci-scope v3`** (with `--ci --profile lineage-v2`) decides the exit code from the license-lineage check
+  alone: 1 = a declaration conflict or missing propagation, 3 = only undeterminable or unchecked ancestor pairs,
+  0 = neither. Other checks' findings still appear in the output; they just do not set the exit code. Use it if
+  your pipeline should fail only on lineage conflicts and decide separately whether to accept 3.
+
+**Status of the lineage-v2 evaluation (GATE L1).** GATE L1 was scored once and its overall result is
+**INCONCLUSIVE**: every Part L and synthetic-holdout criterion met its threshold, but the labels come from a single
+AI rater and **inter-rater agreement was not measured** (the planned human second rating was cancelled), so the
+No-Go condition on agreement is unmeasured and is not counted as passed. Findings are statements about
+declarations under the v2 license table, not legal conclusions.

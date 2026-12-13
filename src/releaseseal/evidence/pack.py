@@ -53,6 +53,9 @@ def build_pack(snapshot: dict, findings_doc: dict, *, created_at: Optional[str] 
     records.append(snap_ref)
     for f in findings_doc.get("findings", []):
         records.append({"type": "finding", "finding": f})
+    if findings_doc.get("v3_status") is not None:
+        # Opt-in lineage-v2 profile only; default packs never carry this record.
+        records.append({"type": "v3_status", "v3_status": findings_doc["v3_status"]})
 
     _chain(records)
     return {

@@ -45,11 +45,33 @@ def _is_notice(path: str) -> bool:
     return base.startswith("NOTICE") or base.startswith("ATTRIBUTION")
 
 
-def resolve_lineage(fetcher, base_models, *, depth: int = DEPTH_CAP) -> dict:
+def _license_raw(info: dict) -> dict:
+    """Raw license declaration of a repo (V3 extension, design §2): the card's
+    ``license`` value as written (string or list), ``license_name`` and
+    ``license_link``. Only recorded when ``detail=True``."""
+    cd = info.get("cardData") or {}
+
+    def _v(x):
+        if isinstance(x, str):
+            return x
+        if isinstance(x, list):
+            return [str(i) for i in x if i is not None]
+        return None
+    return {"license": _v(cd.get("license")), "license_name": _v(cd.get("license_name")),
+            "license_link": _v(cd.get("license_link"))}
+
+
+def resolve_lineage(fetcher, base_models, *, depth: int = DEPTH_CAP, detail: bool = False) -> dict:
     """Return a flattened ancestor map.
 
     ``{ancestor_id: {license, notice_present_in_ancestor, depth, parent,
     resolved}}``. ``resolved`` is False when the ancestor could not be fetched.
+
+    ``detail=True`` (opt-in, used by the ``lineage-v2`` profile) adds two
+    optional fields per node: ``license_raw`` (see ``_license_raw``) and
+    ``bases_beyond_cap`` (base ids of a node at the depth cap that were not
+    walked). With ``detail=False`` (default) the output is byte-identical to
+    the pre-extension map.
     """
     lineage: dict = {}
     visited: set = set()
@@ -67,9 +89,13 @@ def resolve_lineage(fetcher, base_models, *, depth: int = DEPTH_CAP) -> dict:
             info = fetcher.model_info(repo, None)
         except Exception:
             info = None
+        if detail:
+            node["license_raw"] = None
         if info:
             node["resolved"] = True
             node["license"] = _card_license(info)
+            if detail:
+                node["license_raw"] = _license_raw(info)
             try:
                 tree = fetcher.tree(repo, None) or []
             except Exception:
@@ -81,5 +107,9 @@ def resolve_lineage(fetcher, base_models, *, depth: int = DEPTH_CAP) -> dict:
                 for b in _card_bases(info):
                     if b not in visited:
                         q.append((b, d + 1, repo))
+            elif detail:
+                beyond = [b for b in _card_bases(info) if b not in visited]
+                if beyond:
+                    node["bases_beyond_cap"] = beyond
         lineage[repo] = node
     return lineage
