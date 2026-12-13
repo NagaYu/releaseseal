@@ -142,6 +142,42 @@ contrast, **V1–V3 and V5–V7 are artifact checks** (hashes, config facts, lic
 lineage, loadability) with a different, far lower false-positive character — their
 findings point at concrete, verifiable inconsistencies.
 
+### 6.1 V3 on real derivative models — first measurement (2026-12-13)
+
+The V3 figures in §4 come from synthetic cases, and the "independent data" in §4 is the sealed synthetic
+holdout. We have since run the published V3 (with `license-terms-v1` 1.0.0, unchanged) on a first sample
+of real Hub models that declare a `base_model`: 165 releases at pinned revisions, metadata only, in three
+strata of 55 — by downloads, uniformly at random from a public index of such models, and a substitute
+stratum of Unsloth-tagged models (the stratum originally planned could not be reproduced). The labels were
+fixed before the verifier ran, under a pre-registered protocol, by a **single AI labeller** (no human
+rater; inter-rater agreement was not measured). They apply our own declaration-level rules, not legal
+readings of the licenses.
+
+- **Undeterminable is common.** V3 returned `license_unknown` (compatibility undeterminable) on 72 of 165
+  releases (44%; 95% CI 36–51%). Main causes: the release declares no license or declares
+  `license: other`, and Hub license IDs that `license-terms-v1` does not key (`llama3` vs
+  `llama-3-community`; no entries for Llama 3.1 / 3.2).
+- **No Llama-derived pair was assessed.** All 50 release–ancestor pairs with a Llama-family ancestor came
+  out undeterminable: V3 raised no compatibility finding on any of them, including 36 pairs that our
+  labelling rules flag (a permissive license declared over a Llama-licensed ancestor). Over
+  Gemma-licensed ancestors, by contrast, V3 flagged all 16 pairs with a permissive declaration.
+- **About 3 in 10 high findings came from the table being too strict.** V3 raised `license_incompatible`
+  (high) on 10 releases. In 3 of them (30%; 95% CI 11–60%) the declaration is MIT over an Apache-2.0
+  ancestor, which our labelling rules treat as consistent and `license-terms-v1` models too strictly.
+  Of the other 7, 6 declare a permissive license over Gemma-licensed ancestors and 1 declares a
+  commercial-permitting license over a non-commercial ancestor.
+- **No false "clean".** Of the 84 releases on which V3 raised no compatibility finding, none was
+  labelled as having an issue (0 of 84; 95% CI 0–4.4%). Undeterminable ancestors were never treated as
+  compatible.
+
+So, for V3, the "far lower false-positive character" stated in §6 is established on synthetic data only.
+On real releases, expect `license_unknown` often, expect Llama-licensed lineages not to be assessed, and
+treat a `license_incompatible` between two permissive licenses as a likely table artefact. These are
+findings about declared licenses, not legal conclusions. The sample is small (10 high findings) and
+deliberately stratified — one stratum is skewed towards Unsloth-tagged models — so the percentages
+describe this sample only and are **not estimates for the Hub as a whole**. The figures in §4 and the
+gate history in §5 are unchanged.
+
 ## 7. Rule packs & the EU AI Act
 
 Regulatory content is versioned data:
