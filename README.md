@@ -98,6 +98,80 @@ python3 -m releaseseal bench score --manifest out/bench/manifest.json
 A live metadata fetch (for the Part B audit) uses only the HF API and small files;
 weights are never downloaded.
 
+### 3.1 Opt-in profile: `lineage-v2` (license lineage under table v2)
+
+The default profile is unchanged. `--profile lineage-v2` runs V3 (license lineage) against a second
+license table, `license-terms-v2` 2.0.0, and adds a model-card template check, `card-templates-v1` 1.0.0.
+All other checks run as in the default profile.
+
+```bash
+export PYTHONPATH=src
+
+# snapshot: --lineage-detail records each ancestor's raw declaration (license list, license_name, license_link)
+python3 -m releaseseal snapshot --hf org/model --lineage-detail -o snap.json   # live: HF API metadata only
+
+python3 -m releaseseal verify snap.json --profile lineage-v2 -o findings.json
+python3 -m releaseseal pack   snap.json --profile lineage-v2 -o pack.json --report report.md
+python3 -m releaseseal verify-pack pack.json --snapshot snap.json
+
+# CI
+python3 -m releaseseal verify snap.json --profile lineage-v2 --ci -o findings.json                # exit 0 / 1 / 3, all checks
+python3 -m releaseseal verify snap.json --profile lineage-v2 --ci --ci-scope v3 -o findings.json  # exit 0 / 1 / 3, V3 only
+```
+
+**What changes.**
+
+- V3 judges each release–ancestor pair under `license-terms-v2` (42 entries, with the Hub's IDs as aliases,
+  e.g. `llama3` and `llama-3-community`). Llama-family (Llama 2, 3, 3.1, 3.2, 3.3, 4) and Gemma ancestors are
+  now assessed instead of coming out undeterminable:
+  - a permissive or attribution-only declaration (e.g. MIT, Apache-2.0) over a Llama- or Gemma-licensed
+    ancestor raises `propagation_missing` (medium) — the declaration alone does not carry the ancestor's terms;
+  - the same license as the ancestor is consistent; another version of the same family (e.g. `llama3.1` over
+    `llama3`) is undeterminable (`version_mismatch`);
+  - a permissive ancestor is consistent with any declaration, so MIT over Apache-2.0 is no longer flagged;
+  - a non-commercial ancestor under a commercial-permitting declaration, or a share-alike ancestor under a
+    license outside its family, raises `license_conflict` (high).
+- Every pair gets exactly one state: `consistent`, `conflict`, `undeterminable` (with a reason code such as
+  `release_undeclared`, `ancestor_id_unrecognized`, `version_mismatch` or `other_terms`) or `not_checked`
+  (`depth_cap`, `lineage_not_resolved`). Undeterminable pairs raise `license_undeterminable` (info). The
+  findings document gains a `v3_status` block with the per-pair states and counts; the evidence pack records
+  it and the Markdown report prints a "V3 lineage status" section.
+- Template check: `card-templates-v1` recognises the model card that the Unsloth fine-tuning tool writes on
+  upload, and labels the release's declaration `template_default` (the license is still the template's
+  default), `template_edited`, `explicit` or `unknown`. The label is attached to conflict findings as
+  `declaration_origin`. It never changes a severity and never removes a finding.
+
+**Undeterminable is never reported as clean.** The status line says "no conflict within the checked scope"
+only when every pair is determinable and checked. With `--ci`:
+
+| Exit | `--ci` (scope `all`, the default) | `--ci --ci-scope v3` |
+|---|---|---|
+| 1 | a declaration conflict or missing propagation, or any other non-heuristic V1–V7 finding | a V3 `license_conflict` or `propagation_missing` |
+| 3 | none of those, but at least one ancestor pair is undeterminable or not checked | the same, counting V3 only |
+| 0 | neither | neither |
+
+Under the default scope, findings from other checks (most often V4 documentation gaps) also give exit 1, so 3
+appears only when they raise nothing. Use `--ci-scope v3` if your pipeline should fail only on lineage
+conflicts, and decide separately whether to accept 3. The scope changes only the exit code; the findings
+document is the same. A release with no declared `base_model` has no pair to check: it exits 0 under
+`--ci-scope v3`, and its status line says "no declared lineage; nothing checked". `--ci-scope` without
+`--ci`, `v3` without `--profile lineage-v2`, and `v3` on a dataset snapshot are usage errors (exit 2,
+nothing written). The default profile keeps 0 / 1.
+
+**Limits.**
+
+- Findings are statements about declared licenses under a versioned table — ReleaseSeal's own
+  declaration-level rules — not legal conclusions.
+- In 2.0.0 the license texts behind the table are not pinned in the pack (`source.retrieved` and
+  `source.text_sha256` are null).
+- Without `--lineage-detail`, V3 sees only each ancestor's normalised license string, so an ancestor that
+  declares a list of licenses or `license: other` with a `license_name` cannot be read fully.
+- `snapshot --local` does not walk ancestors: each declared base is `not_checked` (`lineage_not_resolved`), so
+  a release that declares a base never exits 0 with `--ci`. Use `snapshot --hf` (live) to walk the lineage.
+- The real-data measurement in §6.1 used the default table (`license-terms-v1`), not this profile. For the
+  status of the lineage-v2 evaluation (GATE L1) see §11: its overall result is INCONCLUSIVE, and inter-rater
+  agreement was not measured.
+
 ## 4. Bench results
 
 - **dev split** (120 synthetic cases): per-class recall **1.000** (V1–V7), clean
