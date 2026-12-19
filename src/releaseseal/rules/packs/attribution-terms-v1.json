@@ -1,0 +1,595 @@
+{
+  "as_of": "2026-12-19",
+  "checks": {
+    "carry_agreement": "E2-b, gate-counted: a LICENSE-type file of the release contains the entry's phrase. Independent of propagation_missing (owner decision 2026-12-19, D4).",
+    "display_phrase": "E2-d, signal only.",
+    "name_prefix": "E2-c, signal only (interpretation ambiguous, owner decision 2026-12-19).",
+    "notice_file": "E2-a, gate-counted: a NOTICE-type file in the release (file name only).",
+    "use_policy": "E2-e, signal only."
+  },
+  "codes": {
+    "attribution_display_signal": {
+      "heuristic": true,
+      "severity": "info"
+    },
+    "merge_sources_mismatch": {
+      "heuristic": false,
+      "severity": "medium"
+    },
+    "name_prefix_missing": {
+      "heuristic": true,
+      "severity": "info"
+    },
+    "no_consistent_declaration": {
+      "heuristic": false,
+      "severity": "high"
+    },
+    "notice_missing": {
+      "heuristic": false,
+      "severity": "medium"
+    },
+    "terms_copy_missing": {
+      "heuristic": false,
+      "severity": "medium"
+    },
+    "use_policy_signal": {
+      "heuristic": true,
+      "severity": "info"
+    }
+  },
+  "entries": {
+    "apache-2.0": {
+      "conditions": {
+        "notice_file": {
+          "check": "gate",
+          "clause": "4(d)",
+          "interpretation": "unique",
+          "required": "if_ancestor_ships"
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+        "url": "https://raw.githubusercontent.com/spdx/license-list-data/cc4fe1a/text/Apache-2.0.txt"
+      }
+    },
+    "bigcode-openrail-m": {
+      "conditions": {
+        "use_policy": {
+          "check": "signal",
+          "clause": null,
+          "files": [],
+          "interpretation": "ambiguous",
+          "note": "Text not pinned (GATE-L1-PREP section 2.2): undeterminable(source_unpinned).",
+          "phrases": [
+            "use-based restrictions",
+            "use restrictions",
+            "attachment a"
+          ]
+        }
+      },
+      "source": null
+    },
+    "bigscience-bloom-rail-1.0": {
+      "conditions": {
+        "use_policy": {
+          "check": "signal",
+          "clause": "use-based restrictions included as an enforceable provision",
+          "files": [],
+          "interpretation": "ambiguous",
+          "phrases": [
+            "use-based restrictions",
+            "use restrictions",
+            "attachment a"
+          ]
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "670ff9def9393a8e9d510a45634899f1ef20d9b72f4f5a131940d7009cdf0fe1",
+        "url": "https://huggingface.co/spaces/bigscience/license/resolve/448c857e0d7122e95d259d4119932a22101358ef/BLOOMLICENSE.txt"
+      }
+    },
+    "bigscience-openrail-m": {
+      "conditions": {
+        "use_policy": {
+          "check": "signal",
+          "clause": null,
+          "files": [],
+          "interpretation": "ambiguous",
+          "note": "Text not pinned (GATE-L1-PREP section 2.2): undeterminable(source_unpinned).",
+          "phrases": [
+            "use-based restrictions",
+            "use restrictions",
+            "attachment a"
+          ]
+        }
+      },
+      "source": null
+    },
+    "creativeml-openrail-m": {
+      "conditions": {
+        "use_policy": {
+          "check": "signal",
+          "clause": "use-based restrictions included as an enforceable provision",
+          "files": [],
+          "interpretation": "ambiguous",
+          "phrases": [
+            "use-based restrictions",
+            "use restrictions",
+            "attachment a"
+          ]
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "be351ebe7ac01bcdbb018639aadcfd38f136b7dc3f2a3d4d3a24db51d1b210ef",
+        "url": "https://huggingface.co/spaces/CompVis/stable-diffusion-license/resolve/14d42d09bffd871b1666a084fc954a50cff72ac0/license.txt"
+      }
+    },
+    "gemma": {
+      "conditions": {
+        "carry_agreement": {
+          "check": "gate",
+          "clause": "3.1.2 provide ... a copy of this Agreement",
+          "interpretation": "unique",
+          "phrase": "gemma terms of use",
+          "required": true
+        },
+        "notice_file": {
+          "check": "gate",
+          "clause": "3.1.4 \"Notice\" text file",
+          "interpretation": "unique",
+          "required": "always"
+        },
+        "use_policy": {
+          "check": "signal",
+          "clause": "3.1.1 use restrictions of 3.2 as an enforceable provision",
+          "files": [],
+          "interpretation": "ambiguous",
+          "phrases": [
+            "prohibited use policy",
+            "gemma terms of use",
+            "gemma.ai/resources/terms",
+            "ai.google.dev/gemma/terms"
+          ]
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "62ecf72b0b40271d6ef66d49368be0cfafe66ecb3b98a39ef0e9746af5983ba3",
+        "url": "https://gemma.ai/resources/terms.md.txt"
+      }
+    },
+    "llama2": {
+      "conditions": {
+        "carry_agreement": {
+          "check": "gate",
+          "clause": "1.b / 1.b.i (A) provide a copy of this Agreement",
+          "interpretation": "unique",
+          "phrase": "llama 2 community license agreement",
+          "required": true
+        },
+        "notice_file": {
+          "check": "gate",
+          "clause": "1.b.iii \"Notice\" text file",
+          "interpretation": "unique",
+          "required": "always"
+        },
+        "use_policy": {
+          "check": "signal",
+          "clause": "Acceptable Use Policy incorporated by reference",
+          "files": [
+            "USE_POLICY"
+          ],
+          "interpretation": "ambiguous",
+          "phrases": [
+            "acceptable use policy"
+          ]
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "e30d9339da533205f88140009e32d62c1d73911b8a0bef0d0b252f549ed8e9c4",
+        "url": "https://raw.githubusercontent.com/meta-llama/llama-models/0e0b8c519242d5833d8c11bffc1232b77ad7f301/models/llama2/LICENSE"
+      }
+    },
+    "llama3": {
+      "conditions": {
+        "carry_agreement": {
+          "check": "gate",
+          "clause": "1.b.i (A) provide a copy of this Agreement",
+          "interpretation": "unique",
+          "phrase": "meta llama 3 community license agreement",
+          "required": true
+        },
+        "display_phrase": {
+          "check": "signal",
+          "clause": "1.b.i (B) prominently display",
+          "interpretation": "ambiguous",
+          "phrases": [
+            "Built with Meta Llama 3"
+          ]
+        },
+        "name_prefix": {
+          "check": "signal",
+          "clause": "1.b.i include \"Llama 3\" at the beginning of any such AI model name",
+          "interpretation": "ambiguous",
+          "value": "Llama 3",
+          "variants": [
+            "Llama3"
+          ]
+        },
+        "notice_file": {
+          "check": "gate",
+          "clause": "1.b.iii \"Notice\" text file",
+          "interpretation": "unique",
+          "required": "always"
+        },
+        "use_policy": {
+          "check": "signal",
+          "clause": "Acceptable Use Policy incorporated by reference",
+          "files": [
+            "USE_POLICY"
+          ],
+          "interpretation": "ambiguous",
+          "phrases": [
+            "acceptable use policy"
+          ]
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "6afe79695ec2b066faaacea47584f8581d5d1f2d0d8078970e52be699a383af5",
+        "url": "https://raw.githubusercontent.com/meta-llama/llama-models/0e0b8c519242d5833d8c11bffc1232b77ad7f301/models/llama3/LICENSE"
+      }
+    },
+    "llama3.1": {
+      "conditions": {
+        "carry_agreement": {
+          "check": "gate",
+          "clause": "1.b.i (A) provide a copy of this Agreement",
+          "interpretation": "unique",
+          "phrase": "llama 3.1 community license agreement",
+          "required": true
+        },
+        "display_phrase": {
+          "check": "signal",
+          "clause": "1.b.i (B) prominently display",
+          "interpretation": "ambiguous",
+          "phrases": [
+            "Built with Llama"
+          ]
+        },
+        "name_prefix": {
+          "check": "signal",
+          "clause": "1.b.i include \"Llama\" at the beginning of any such AI model name",
+          "interpretation": "ambiguous",
+          "value": "Llama"
+        },
+        "notice_file": {
+          "check": "gate",
+          "clause": "1.b.iii \"Notice\" text file",
+          "interpretation": "unique",
+          "required": "always"
+        },
+        "use_policy": {
+          "check": "signal",
+          "clause": "Acceptable Use Policy incorporated by reference",
+          "files": [
+            "USE_POLICY"
+          ],
+          "interpretation": "ambiguous",
+          "phrases": [
+            "acceptable use policy"
+          ]
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "bf2eac60b81e5c5f779fc3b4849d3bfacfd63f97f3eb68b44e9c6868c5801712",
+        "url": "https://raw.githubusercontent.com/meta-llama/llama-models/0e0b8c519242d5833d8c11bffc1232b77ad7f301/models/llama3_1/LICENSE"
+      }
+    },
+    "llama3.2": {
+      "conditions": {
+        "carry_agreement": {
+          "check": "gate",
+          "clause": "1.b.i (A) provide a copy of this Agreement",
+          "interpretation": "unique",
+          "phrase": "llama 3.2 community license agreement",
+          "required": true
+        },
+        "display_phrase": {
+          "check": "signal",
+          "clause": "1.b.i (B) prominently display",
+          "interpretation": "ambiguous",
+          "phrases": [
+            "Built with Llama"
+          ]
+        },
+        "name_prefix": {
+          "check": "signal",
+          "clause": "1.b.i include \"Llama\" at the beginning of any such AI model name",
+          "interpretation": "ambiguous",
+          "value": "Llama"
+        },
+        "notice_file": {
+          "check": "gate",
+          "clause": "1.b.iii \"Notice\" text file",
+          "interpretation": "unique",
+          "required": "always"
+        },
+        "use_policy": {
+          "check": "signal",
+          "clause": "Acceptable Use Policy incorporated by reference",
+          "files": [
+            "USE_POLICY"
+          ],
+          "interpretation": "ambiguous",
+          "phrases": [
+            "acceptable use policy"
+          ]
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "8cc15535a8a34b41888f644b339a1a9eb428af793a4f5e24df58a3e5b1487d74",
+        "url": "https://raw.githubusercontent.com/meta-llama/llama-models/0e0b8c519242d5833d8c11bffc1232b77ad7f301/models/llama3_2/LICENSE"
+      }
+    },
+    "llama3.3": {
+      "conditions": {
+        "carry_agreement": {
+          "check": "gate",
+          "clause": "1.b.i (A) provide a copy of this Agreement",
+          "interpretation": "unique",
+          "phrase": "llama 3.3 community license agreement",
+          "required": true
+        },
+        "display_phrase": {
+          "check": "signal",
+          "clause": "1.b.i (B) prominently display",
+          "interpretation": "ambiguous",
+          "phrases": [
+            "Built with Llama"
+          ]
+        },
+        "name_prefix": {
+          "check": "signal",
+          "clause": "1.b.i include \"Llama\" at the beginning of any such AI model name",
+          "interpretation": "ambiguous",
+          "value": "Llama"
+        },
+        "notice_file": {
+          "check": "gate",
+          "clause": "1.b.iii \"Notice\" text file",
+          "interpretation": "unique",
+          "required": "always"
+        },
+        "use_policy": {
+          "check": "signal",
+          "clause": "Acceptable Use Policy incorporated by reference",
+          "files": [
+            "USE_POLICY"
+          ],
+          "interpretation": "ambiguous",
+          "phrases": [
+            "acceptable use policy"
+          ]
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "fb58d9a630ccc1dc0d08f8c00232de56bc73309020f59c8181d0c12ef28d9f8c",
+        "url": "https://raw.githubusercontent.com/meta-llama/llama-models/0e0b8c519242d5833d8c11bffc1232b77ad7f301/models/llama3_3/LICENSE"
+      }
+    },
+    "llama4": {
+      "conditions": {
+        "carry_agreement": {
+          "check": "gate",
+          "clause": "1.b.i (A) provide a copy of this Agreement",
+          "interpretation": "unique",
+          "phrase": "llama 4 community license agreement",
+          "required": true
+        },
+        "display_phrase": {
+          "check": "signal",
+          "clause": "1.b.i (B) prominently display",
+          "interpretation": "ambiguous",
+          "phrases": [
+            "Built with Llama"
+          ]
+        },
+        "name_prefix": {
+          "check": "signal",
+          "clause": "1.b.i include \"Llama\" at the beginning of any such AI model name",
+          "interpretation": "ambiguous",
+          "value": "Llama"
+        },
+        "notice_file": {
+          "check": "gate",
+          "clause": "1.b.iii \"Notice\" text file",
+          "interpretation": "unique",
+          "required": "always"
+        },
+        "use_policy": {
+          "check": "signal",
+          "clause": "Acceptable Use Policy incorporated by reference",
+          "files": [
+            "USE_POLICY"
+          ],
+          "interpretation": "ambiguous",
+          "phrases": [
+            "acceptable use policy"
+          ]
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "6b346865267ef58a4592287a99e9417178223c9300e9da361ce7801be6dea61f",
+        "url": "https://raw.githubusercontent.com/meta-llama/llama-models/0e0b8c519242d5833d8c11bffc1232b77ad7f301/models/llama4/LICENSE"
+      }
+    },
+    "openrail": {
+      "conditions": {
+        "use_policy": {
+          "check": "signal",
+          "clause": null,
+          "files": [],
+          "interpretation": "ambiguous",
+          "note": "Text not pinned (GATE-L1-PREP section 2.2): undeterminable(source_unpinned).",
+          "phrases": [
+            "use-based restrictions",
+            "use restrictions",
+            "attachment a"
+          ]
+        }
+      },
+      "source": null
+    },
+    "openrail++": {
+      "conditions": {
+        "use_policy": {
+          "check": "signal",
+          "clause": "use-based restrictions included as an enforceable provision",
+          "files": [],
+          "interpretation": "ambiguous",
+          "phrases": [
+            "use-based restrictions",
+            "use restrictions",
+            "attachment a"
+          ]
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "19b6998b569b53ac1fc2158a8a3202c8699a9a4605b47075715d9c96be7fb6d0",
+        "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/462165984030d82259a11f4367a4eed129e94a7b/LICENSE.md"
+      }
+    },
+    "qwen": {
+      "conditions": {
+        "carry_agreement": {
+          "check": "gate",
+          "clause": "give any other recipients ... a copy of this Agreement",
+          "interpretation": "unique",
+          "phrase": "qwen license agreement",
+          "required": true
+        },
+        "display_phrase": {
+          "check": "signal",
+          "clause": "prominently display in the related product documentation",
+          "interpretation": "ambiguous",
+          "phrases": [
+            "Built with Qwen",
+            "Improved using Qwen"
+          ]
+        },
+        "notice_file": {
+          "check": "gate",
+          "clause": "3.c \"Notice\" text file",
+          "interpretation": "unique",
+          "required": "always"
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "8aff84e2629edb092f195c1d91bc368d8bb40eeb5fcedce2df19e405ee2cc876",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-72B-Instruct/resolve/495f39366efef23836d0cfae4fbe635880d2be31/LICENSE"
+      }
+    },
+    "qwen-research": {
+      "conditions": {
+        "carry_agreement": {
+          "check": "gate",
+          "clause": "give any other recipients ... a copy of this Agreement",
+          "interpretation": "unique",
+          "phrase": "qwen research license agreement",
+          "required": true
+        },
+        "display_phrase": {
+          "check": "signal",
+          "clause": "prominently display in the related product documentation",
+          "interpretation": "ambiguous",
+          "phrases": [
+            "Built with Qwen",
+            "Improved using Qwen"
+          ]
+        },
+        "notice_file": {
+          "check": "gate",
+          "clause": "3.c \"Notice\" text file",
+          "interpretation": "unique",
+          "required": "always"
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "ef52482bb785733093dc9a2e8edd8e764c77d12d8e9d8f10a80c9b547d32d0f9",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/resolve/aa8e72537993ba99e69dfaafa59ed015b17504d1/LICENSE"
+      }
+    },
+    "tongyi-qianwen": {
+      "conditions": {
+        "carry_agreement": {
+          "check": "gate",
+          "clause": "give any other recipients ... a copy of this Agreement",
+          "interpretation": "unique",
+          "phrase": "tongyi qianwen license agreement",
+          "required": true
+        },
+        "notice_file": {
+          "check": "gate",
+          "clause": "3.c \"Notice\" text file",
+          "interpretation": "unique",
+          "required": "always"
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "7c7b8e244f6aa1ac8c32b74f56d42c41a0364dd2dabed8d9c6030a862e805b54",
+        "url": "https://huggingface.co/Qwen/Qwen-7B/resolve/ef3c5c9c57b252f3149c1408daf4d649ec8b6c85/LICENSE"
+      }
+    },
+    "tongyi-qianwen-research": {
+      "conditions": {
+        "carry_agreement": {
+          "check": "gate",
+          "clause": "give any other recipients ... a copy of this Agreement",
+          "interpretation": "unique",
+          "phrase": "tongyi qianwen research license agreement",
+          "required": true
+        },
+        "notice_file": {
+          "check": "gate",
+          "clause": "3.c \"Notice\" text file",
+          "interpretation": "unique",
+          "required": "always"
+        }
+      },
+      "source": {
+        "retrieved": "2026-12-13",
+        "text_sha256": "41f3a23ef5ca5bf9dec082e2f0da6a9c74b69e24d15b7baa8a8e9dd2edf7cf63",
+        "url": "https://huggingface.co/Qwen/Qwen-1_8B/resolve/fa6e214ccbbc6a55235c26ef406355b6bfdf5eed/LICENSE"
+      }
+    }
+  },
+  "license_file_contains": [
+    "AGREEMENT"
+  ],
+  "license_file_prefixes": [
+    "LICENSE",
+    "LICENCE",
+    "USE_POLICY"
+  ],
+  "merge_start": {
+    "composition_min_bases": 2,
+    "sources_with_config_min_bases": 1
+  },
+  "pack_id": "attribution-terms-v1",
+  "source": "ReleaseSeal attribution conditions, v1 (NOT legal advice; versioned data). Per license-terms-v2 entry, the attribution conditions picked from the pinned license texts (audit/l1-sources, GATE-L1-PREP section 2). Checks look only at file names, the card text and small LICENSE-type texts; they do not decide whether any release complies with any license.",
+  "table": "license-terms-v2",
+  "version": "1.1.0"
+}

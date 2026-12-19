@@ -46,7 +46,7 @@ def _iter_files(root: str):
             yield rel, full
 
 
-def snapshot_from_dir(path: str, *, captured_at: Optional[str] = None) -> dict:
+def snapshot_from_dir(path: str, *, captured_at: Optional[str] = None, release_detail: bool = False) -> dict:
     captured_at = captured_at or _dt.date.today().isoformat()
     path = os.path.abspath(path)
 
@@ -124,4 +124,15 @@ def snapshot_from_dir(path: str, *, captured_at: Optional[str] = None) -> dict:
         result_files=result_files,
         lineage=lineage,
     )
+    if release_detail:
+        # Opt-in (lineage-v2e, E2E4-PREREG §2.2); absent flag -> byte-identical.
+        from .release_detail import capture
+
+        def _text(rel):
+            try:
+                with open(by_rel[rel], "r", encoding="utf-8") as fh:
+                    return fh.read()
+            except (OSError, UnicodeDecodeError, KeyError):
+                return None
+        snap.update(capture([(f["path"], f["size"]) for f in files], _text))
     return finalize(snap)

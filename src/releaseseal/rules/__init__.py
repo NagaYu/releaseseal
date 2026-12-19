@@ -23,6 +23,10 @@ PROFILES = {
     "default": DEFAULT_PACK_IDS,
     "lineage-v2": ("hub-metadata-v1", "gpai-eu-v3", "license-terms-v2",
                    "card-templates-v1", "fingerprints-v1"),
+    # E2/E4 (E2E4-PREREG, owner decisions 2026-12-19): lineage-v2 + the
+    # attribution conditions pack. lineage-v2 itself is unchanged.
+    "lineage-v2e": ("hub-metadata-v1", "gpai-eu-v3", "license-terms-v2",
+                    "card-templates-v1", "fingerprints-v1", "attribution-terms-v1"),
 }
 
 

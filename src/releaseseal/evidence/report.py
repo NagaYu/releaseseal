@@ -145,6 +145,21 @@ def _render_v3_status(st: dict) -> list:
     if org:
         out.append(f"- Declaration origin (template check): `{org}` — classification only; "
                    "severities are unchanged and no finding is removed.")
+    # lineage-v2e only (E2/E4): lines appear only when the blocks exist.
+    m = st.get("merge")
+    if m is not None and m.get("applies"):
+        mc = m.get("counts") or {}
+        out.append("- Merge (E4): " + ", ".join(f"{k} {mc.get(k, 0)}" for k in
+                                                 ("consistent", "conflict", "undeterminable", "not_checked")))
+    a = st.get("attribution")
+    if a is not None:
+        ac = a.get("counts") or {}
+        out.append("- Attribution (E2, gate-counted): " + ", ".join(
+            f"{k} {ac.get(k, 0)}" for k in ("consistent", "missing", "undeterminable", "not_checked")))
+        sc = a.get("signal_counts") or {}
+        if sc:
+            out.append("- Attribution signals (heuristic, not counted): "
+                       + ", ".join(f"{k} {v}" for k, v in sc.items()))
     out.append("- These are relations between declared licenses under a versioned table, "
                "not legal conclusions.")
     out.append("")

@@ -113,7 +113,7 @@ def _read_json_text(text: Optional[str]) -> Optional[dict]:
 
 def build_snapshot(repo: str, revision: Optional[str], fetcher: HFFetcher,
                    *, captured_at: Optional[str] = None, lineage_depth: int = DEPTH_CAP,
-                   lineage_detail: bool = False) -> dict:
+                   lineage_detail: bool = False, release_detail: bool = False) -> dict:
     captured_at = captured_at or _dt.date.today().isoformat()
     info = fetcher.model_info(repo, revision) or {}
     tree = fetcher.tree(repo, revision) or []
@@ -195,10 +195,17 @@ def build_snapshot(repo: str, revision: Optional[str], fetcher: HFFetcher,
         result_files=result_files,
         lineage=lineage,
     )
+    if release_detail:
+        # Opt-in (lineage-v2e, E2E4-PREREG §2.2): adds merge_config + license_files.
+        # Without the flag no key is added, so the snapshot is byte-identical.
+        from .release_detail import capture
+        sizes = {f["path"]: f["size"] for f in files}
+        snap.update(capture(sorted(sizes.items()), lambda p: fetcher.file_text(repo, resolved_rev, p)))
     return finalize(snap)
 
 
 def snapshot_from_fixture(path: str, repo: str, revision: Optional[str] = None,
-                          *, captured_at: Optional[str] = None, lineage_detail: bool = False) -> dict:
+                          *, captured_at: Optional[str] = None, lineage_detail: bool = False,
+                          release_detail: bool = False) -> dict:
     return build_snapshot(repo, revision, FixtureFetcher.from_file(path), captured_at=captured_at,
-                          lineage_detail=lineage_detail)
+                          lineage_detail=lineage_detail, release_detail=release_detail)

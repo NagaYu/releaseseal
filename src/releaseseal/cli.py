@@ -56,15 +56,17 @@ def _profile(args):
 def cmd_snapshot(args) -> int:
     from .snapshot.local_adapter import snapshot_from_dir
     if args.local:
-        snap = snapshot_from_dir(args.local)
+        snap = (snapshot_from_dir(args.local, release_detail=True) if args.release_detail
+                else snapshot_from_dir(args.local))
     elif args.hf_fixture:
         from .snapshot.hf_adapter import snapshot_from_fixture
         snap = snapshot_from_fixture(args.hf_fixture, args.hf or "unknown/repo", args.revision,
-                                     lineage_detail=args.lineage_detail)
+                                     lineage_detail=args.lineage_detail, release_detail=args.release_detail)
     elif args.hf:
         from .snapshot.hf_live import HttpFetcher
         from .snapshot.hf_adapter import build_snapshot
-        snap = build_snapshot(args.hf, args.revision, HttpFetcher(), lineage_detail=args.lineage_detail)
+        snap = build_snapshot(args.hf, args.revision, HttpFetcher(), lineage_detail=args.lineage_detail,
+                              release_detail=args.release_detail)
     else:
         print("error: one of --local / --hf / --hf-fixture is required", file=sys.stderr)
         return 2
@@ -99,7 +101,7 @@ def cmd_verify(args) -> int:
     if scope is not None:
         if not args.ci:
             raise CliError("--ci-scope requires --ci")
-        if scope == "v3" and _profile(args) != "lineage-v2":
+        if scope == "v3" and _profile(args) not in _LINEAGE_PROFILES:
             raise CliError("--ci-scope v3 requires --profile lineage-v2")
     snap = _load_json(args.snapshot)
     doc = verify(snap, as_of_now=args.as_of, profile=_profile(args))
@@ -110,6 +112,9 @@ def cmd_verify(args) -> int:
     if not args.ci:
         return 0
     return ci_exit_code(doc, _profile(args), scope or "all")
+
+
+_LINEAGE_PROFILES = ("lineage-v2", "lineage-v2e")
 
 
 def ci_exit_code(doc: dict, profile, scope: str = "all") -> int:
@@ -127,21 +132,29 @@ def ci_exit_code(doc: dict, profile, scope: str = "all") -> int:
     ``scope="v3"`` (``--ci-scope v3``, ``lineage-v2`` only, D-51): the same rule
     over V3 alone -- findings of other checks are not counted (they remain in
     the findings document), so 1 = a V3 conflict finding.
+
+    ``lineage-v2e`` (E2E4-PREREG §5.1): the same rule; "undeterminable or not
+    checked" also counts the E4 items and the gate-counted E2 items
+    (``v3_status.merge`` / ``.attribution`` counts). Signals never count.
     """
     counted = [f for f in doc["findings"] if not f.get("heuristic") and f["check"] != "V8"]
     if scope == "v3":
-        if profile != "lineage-v2":
+        if profile not in _LINEAGE_PROFILES:
             raise ValueError("ci scope 'v3' requires the lineage-v2 profile")
         counted = [f for f in counted if f["check"] == "V3"]
     elif scope != "all":
         raise ValueError(f"unknown ci scope {scope!r}")
-    if profile != "lineage-v2":
+    if profile not in _LINEAGE_PROFILES:
         return 1 if counted else 0
     if any(not (f["check"] == "V3" and f["code"] == "license_undeterminable") for f in counted):
         return 1
     counts = (doc.get("v3_status") or {}).get("counts") or {}
     if counted or counts.get("undeterminable", 0) or counts.get("not_checked", 0):
         return 3
+    if profile == "lineage-v2e":
+        from .verify.lineage_v2e import open_count
+        if open_count(doc.get("v3_status") or {}):
+            return 3
     return 0
 
 
@@ -279,6 +292,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--revision", default=None)
     s.add_argument("--lineage-detail", dest="lineage_detail", action="store_true",
                    help="record raw ancestor license declarations (for --profile lineage-v2)")
+    s.add_argument("--release-detail", dest="release_detail", action="store_true",
+                   help="record mergekit_config.yml model sources and root LICENSE-type texts "
+                        "(for --profile lineage-v2e)")
     s.add_argument("-o", "--output")
     s.set_defaults(func=cmd_snapshot)
 
@@ -301,11 +317,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="exit 1 if any V1-V7 finding (lineage-v2: 1 = conflict or other finding, "
                         "3 = only undeterminable / not-checked V3 pairs, 0 = neither)")
     v.add_argument("--ci-scope", dest="ci_scope", choices=("all", "v3"), default=None,
-                   help="with --ci: 'all' (default) counts V1-V7; 'v3' (lineage-v2 only) decides "
+                   help="with --ci: 'all' (default) counts V1-V7; 'v3' (lineage-v2/-v2e only) decides "
                         "the exit code from V3 alone: 1 = V3 conflict, 3 = undeterminable / "
                         "not-checked pairs only, 0 = neither")
-    v.add_argument("--profile", choices=("default", "lineage-v2"), default="default",
-                   help="rule profile (lineage-v2: opt-in license-terms-v2 + card-templates-v1)")
+    v.add_argument("--profile", choices=("default", "lineage-v2", "lineage-v2e"), default="default",
+                   help="rule profile (lineage-v2: opt-in license-terms-v2 + card-templates-v1; "
+                        "lineage-v2e: lineage-v2 + attribution-terms-v1, merge/attribution checks)")
     v.set_defaults(func=cmd_verify)
 
     k = sub.add_parser("pack", help="build an evidence pack (+ optional report)")
@@ -313,8 +330,9 @@ def build_parser() -> argparse.ArgumentParser:
     k.add_argument("-o", "--output")
     k.add_argument("--as-of", dest="as_of", default=None)
     k.add_argument("--report", help="also write a Markdown report")
-    k.add_argument("--profile", choices=("default", "lineage-v2"), default="default",
-                   help="rule profile (lineage-v2: opt-in license-terms-v2 + card-templates-v1)")
+    k.add_argument("--profile", choices=("default", "lineage-v2", "lineage-v2e"), default="default",
+                   help="rule profile (lineage-v2: opt-in license-terms-v2 + card-templates-v1; "
+                        "lineage-v2e: lineage-v2 + attribution-terms-v1, merge/attribution checks)")
     k.set_defaults(func=cmd_pack)
 
     vp = sub.add_parser("verify-pack", help="recheck an evidence pack offline")

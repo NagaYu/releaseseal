@@ -223,6 +223,7 @@ def evaluate(snap: dict, ctx) -> dict:
     origin = classify_origin(snap, tpack, rel)
 
     pairs = []
+    anc_resolved = {}  # ancestor id -> resolved declaration (used by lineage-v2e only)
     beyond = {}
     for anc, node in lineage.items():
         for b in (node or {}).get("bases_beyond_cap") or []:
@@ -239,6 +240,7 @@ def evaluate(snap: dict, ctx) -> dict:
         raw, override = ancestor_raw(node)
         a = resolve(raw, pack) if override is None else {
             "id": None, "class": None, "group": None, "version": None, "problem": override}
+        anc_resolved[anc] = a
         state, x = pair_state(rel, a)
         pairs.append({"ancestor": anc, "depth": node.get("depth"), "state": state,
                       "code": x if state == "conflict" else None,
@@ -297,6 +299,15 @@ def evaluate(snap: dict, ctx) -> dict:
         "not_checked_by_reason": dict(sorted(Counter(p["reason"] for p in pairs
                                                      if p["state"] == "not_checked").items())),
     }
+    # Opt-in lineage-v2e only (E2/E4, E2E4-PREREG): extra findings appended
+    # after the pair findings and two extra status blocks. Absent pack ->
+    # nothing here runs, so lineage-v2 output is unchanged.
+    from . import lineage_v2e as _v2e
+    if _v2e.active(ctx):
+        extra = _v2e.evaluate_extra(snap, ctx, pairs, anc_resolved, bases)
+        findings.extend(extra["findings"])
+        status["merge"] = extra["merge"]
+        status["attribution"] = extra["attribution"]
     status["summary"] = render_summary(status)
     return {"findings": findings, "status": status}
 
@@ -314,9 +325,10 @@ def render_summary(status: dict) -> str:
     table = status.get("table") or {}
     tv = f"{table.get('pack_id')} {table.get('version')}"
     if n == 0:
-        return f"V3 ({tv}): no declared lineage; nothing checked."
+        return f"V3 ({tv}): no declared lineage; nothing checked." + _extra_summary(status)
     if c.get("conflict", 0) == 0 and c.get("undeterminable", 0) == 0 and c.get("not_checked", 0) == 0:
-        return f"V3 ({tv}): no conflict within the checked scope ({n} pair(s), all determinable)."
+        return (f"V3 ({tv}): no conflict within the checked scope ({n} pair(s), all determinable)."
+                + _extra_summary(status))
     parts = [f"{c.get('conflict', 0)} conflict(s)"]
     byc = status.get("conflict_by_code") or {}
     if byc:
@@ -328,4 +340,13 @@ def render_summary(status: dict) -> str:
     parts.append(f"{c.get('not_checked', 0)} not checked"
                  + (" [" + ", ".join(f"{k} {v}" for k, v in nc.items()) + "]" if nc else ""))
     parts.append(f"{c.get('consistent', 0)} consistent")
-    return f"V3 ({tv}): " + "; ".join(parts) + f" — of {n} pair(s)."
+    return f"V3 ({tv}): " + "; ".join(parts) + f" — of {n} pair(s)." + _extra_summary(status)
+
+
+def _extra_summary(status: dict) -> str:
+    """lineage-v2e tail (E4/E2). Empty for lineage-v2 (no merge/attribution block)."""
+    if "merge" not in status and "attribution" not in status:
+        return ""
+    from .lineage_v2e import render_extra
+    tail = render_extra(status)
+    return f" | {tail}" if tail else ""

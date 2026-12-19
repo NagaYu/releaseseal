@@ -172,6 +172,75 @@ nothing written). The default profile keeps 0 / 1.
   status of the lineage-v2 evaluation (GATE L1) see §11: its overall result is INCONCLUSIVE, and inter-rater
   agreement was not measured.
 
+### 3.2 Opt-in profile: `lineage-v2e` (merge composition and attribution)
+
+The default and `lineage-v2` profiles are unchanged. `--profile lineage-v2e` runs everything in `lineage-v2`
+and adds two groups of V3 checks, driven by a new versioned pack, `attribution-terms-v1` 1.1.0: merge
+composition (releases that declare more than one `base_model`, or that ship a `mergekit_config.yml`) and
+attribution (conditions that an ancestor's license attaches to redistribution).
+
+```bash
+export PYTHONPATH=src
+
+# --release-detail also records the model sources in a root mergekit_config.yml and the root LICENSE-type texts
+python3 -m releaseseal snapshot --hf org/model --lineage-detail --release-detail -o snap.json   # live: HF API metadata and small files only
+
+python3 -m releaseseal verify snap.json --profile lineage-v2e -o findings.json
+python3 -m releaseseal pack   snap.json --profile lineage-v2e -o pack.json --report report.md
+
+# CI: the same exit codes as lineage-v2 (0 / 1 / 3); --ci-scope v3 also works with this profile
+python3 -m releaseseal verify snap.json --profile lineage-v2e --ci --ci-scope v3 -o findings.json
+```
+
+**What it adds.**
+
+- Merge composition:
+  - `no_consistent_declaration` (high), when the card declares two or more `base_model`s: every entry of
+    `license-terms-v2` conflicts with at least one ancestor's declaration under the v2 pair rule, so no declaration
+    in the table fits all ancestors;
+  - `merge_sources_mismatch` (medium), when the card declares two or more `base_model`s, or declares one and the
+    repository ships a root `mergekit_config.yml`: the model sources in that file are not the same set as the
+    declared `base_model`s (revision suffixes and LoRA parts are set aside, a difference in letter case alone is not
+    a mismatch, and a local path makes the comparison undeterminable). Which of the two is the intended description
+    is not decided.
+- Attribution (per ancestor license, from `attribution-terms-v1`):
+  - `notice_missing` (medium): an Apache-2.0 ancestor ships a NOTICE file, or a Llama (2, 3, 3.1, 3.2, 3.3, 4),
+    Gemma or Qwen-family ancestor's terms ask for a "Notice" text file, and the release has no NOTICE-type file
+    (file names only; the wording is not compared);
+  - `terms_copy_missing` (medium): a Llama, Gemma or Qwen-family ancestor's terms ask for a copy of the
+    agreement, and none of the release's root LICENSE-type files contains that agreement's title;
+  - signals that are never counted in the status line or the exit code (info, heuristic):
+    `name_prefix_missing` (the Llama 3-and-later naming rule), `attribution_display_signal` ("Built with …"),
+    `use_policy_signal` (use restrictions carried forward).
+- `propagation_missing` and every other `lineage-v2` finding are unchanged; the new findings and the
+  `v3_status.merge` / `v3_status.attribution` blocks are added on top. The Markdown report adds "Merge (E4)"
+  and "Attribution (E2)" lines.
+
+**Undeterminable is never reported as clean.** An item that cannot be decided raises `license_undeterminable`
+(info) with a reason such as `release_license_text_absent` or `merge_source_local_path`, and the status line does
+not say "no conflict" or "nothing missing" while any item is undeterminable or not checked. With `--ci`, the new
+non-heuristic findings give exit 1, and undeterminable or unchecked merge and attribution items give 3, as for
+ancestor pairs in §3.1.
+
+**Limits.**
+
+- Findings are statements about declared licenses, file names and short texts under versioned packs — not legal
+  conclusions, and not a statement that a release complies with any license.
+- Each condition in `attribution-terms-v1` cites the license text it was taken from (URL, SHA-256, clause).
+  Three OpenRAIL entries (`bigscience-openrail-m`, `bigcode-openrail-m`, `openrail`) have no pinned text and come
+  out undeterminable.
+- The declaration-compatibility check needs two or more declared `base_model`s. The merge-source comparison
+  runs for a single declared base only when a `mergekit_config.yml` was captured; a release that declares no
+  `base_model` is not compared.
+- Without `--release-detail`, the merge-source comparison is not checked and the agreement-copy check is
+  undeterminable. A LICENSE-type file that cannot be fetched (for example in a gated repository) is recorded
+  without text. `snapshot --local --release-detail` reads the files from the directory but, as in §3.1, does not
+  walk ancestors.
+- The naming-rule signal compares the repository name after `/` with the license's prefix ("Llama 3" or
+  "Llama"), treating spaces, `-` and `_` alike and accepting "Llama3" for "Llama 3".
+- `lineage-v2e` has not been evaluated against labels, and no gate covers it. GATE L1 (§11) evaluated
+  `lineage-v2` only; its overall result is INCONCLUSIVE, and inter-rater agreement was not measured.
+
 ## 4. Bench results
 
 - **dev split** (120 synthetic cases): per-class recall **1.000** (V1–V7), clean
@@ -387,6 +456,19 @@ Full test suite (model + dataset + BOM): **183 passed**, offline. See
 `reports/phase-e2-bom.md`.
 
 ## 11. Changelog
+
+**Opt-in `lineage-v2e` profile (2026-12-19)**
+
+- New `--profile lineage-v2e` = `lineage-v2` + `attribution-terms-v1` 1.1.0: merge-composition checks
+  (`no_consistent_declaration`, `merge_sources_mismatch`) and attribution checks (`notice_missing`,
+  `terms_copy_missing`, plus three heuristic signals that are never counted). See §3.2.
+- New `snapshot --release-detail` records the model sources in a root `mergekit_config.yml` and the root
+  LICENSE-type texts. Without the flag, snapshots are byte-identical to before.
+- The default and `lineage-v2` profiles are unchanged: their findings, evidence packs, reports and exit codes
+  are byte-identical on every stored input we compared, and this repository's pinned default-profile test
+  passes unchanged.
+- `lineage-v2e` has not been evaluated against labels, and no gate covers it. The status of GATE L1, which
+  covers `lineage-v2` only, is unchanged: INCONCLUSIVE, with inter-rater agreement not measured.
 
 **Fixes and CI behaviour (2026-12-13)**
 
